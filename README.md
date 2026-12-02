@@ -1,0 +1,22 @@
+# Codewords
+
+A local macOS helper for solving English codeword puzzles from screenshots and PDFs. Requires macOS Sequoia 15 or later.
+
+## Run locally
+
+Open `Codewords.xcodeproj` in Xcode and run the **Codewords** scheme. To produce a universal app for Intel and Apple silicon, build the Release configuration:
+
+```sh
+./build.sh
+open .build/Build/Products/Release/Codewords.app
+```
+
+## Import and solve
+
+1. Choose **Import Puzzle…** or press **⌘O**. For a multi-page PDF, choose the puzzle page.
+2. Compare the preview with the source. Select a cell to edit its number or toggle whether it is blocked. Correct starter mappings below the source preview. If detection misses the grid, drag around it on the source, set the row and column counts, and choose **Rerun OCR**.
+3. Choose **Start Solving**, select a cell or code, and type a letter or click a letter in the frequency panel. Use the arrow keys to move, Delete to clear a guess, and **⌘Z** or **⇧⌘Z** to undo or redo. Assigning an already guessed letter moves it to the selected code.
+4. Use **Edit Imported Grid…** to fix a saved puzzle. Applying grid corrections starts a fresh undo history. Puzzles and guesses save locally in `~/Library/Application Support/Codewords`.
+5. Select a puzzle, then use **File → Print Grid…** or **File → Export Grid as PDF…** to output the grid with its current letters. Use **Remove Puzzle…** from the File menu or the puzzle’s sidebar menu to move it to the Trash. The confirmation warns you if the puzzle is unfinished.
+
+Import works with straight grids of 2 to 40 rows and columns. Apple Vision reads printed cells when available, with local printed-glyph matching as a fallback. Review OCR readings against the source before solving. The frequency panel compares puzzle code counts with the [Cornell English letter frequency table](https://pi.math.cornell.edu/~mec/2003-2004/cryptography/subs/frequencies.html).
