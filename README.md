@@ -20,3 +20,9 @@ open .build/Build/Products/Release/Codewords.app
 5. Select a puzzle, then use **File → Print Grid…** or **File → Export Grid as PDF…** to output the grid with its current letters. Use **Remove Puzzle…** from the File menu or the puzzle’s sidebar menu to move it to the Trash. The confirmation warns you if the puzzle is unfinished.
 
 Import works with straight grids of 2 to 40 rows and columns. Apple Vision reads printed cells when available, with local printed-glyph matching as a fallback. Review OCR readings against the source before solving. The frequency panel compares puzzle code counts with the [Cornell English letter frequency table](https://pi.math.cornell.edu/~mec/2003-2004/cryptography/subs/frequencies.html).
+
+## Find codeword puzzles online
+
+- [Best For Puzzles — Best Daily Codeword](https://puzzles.bestforpuzzles.com/games/best-of-puzzles-codeword)
+- [Simply Daily Puzzles — Daily Codeword](https://simplydailypuzzles.com/daily-codeword/)
+- [Saga Magazine — Codeword](https://www.saga.co.uk/magazine/puzzles/codeword)
