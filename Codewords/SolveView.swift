@@ -68,6 +68,7 @@ struct SolveView: View {
         .onKeyPress(.rightArrow) { move(row: 0, column: 1); return .handled }
         .onKeyPress(.upArrow) { move(row: -1, column: 0); return .handled }
         .onKeyPress(.downArrow) { move(row: 1, column: 0); return .handled }
+        .onDeleteCommand { assign(nil) }
         .onKeyPress(keys: [.delete, .deleteForward]) { _ in assign(nil); return .handled }
         .onKeyPress(characters: .letters) { press in
             guard press.modifiers.intersection([.command, .control, .option]).isEmpty,
@@ -112,20 +113,22 @@ struct SolveView: View {
                     VStack(spacing: 3) {
                         ForEach(EnglishFrequency.entries, id: \.0) { entry in
                             let owner = codes.first(where: { puzzle.letter(for: $0.key) == entry.0 })?.key
+                            let assigned = owner != nil
                             Button {
                                 assign(entry.0)
                             } label: {
                                 HStack(spacing: 3) {
                                     Text(entry.0).fontWeight(.semibold)
-                                    Text(owner.map { "· \($0)" } ?? "").foregroundStyle(.secondary)
+                                    Text(owner.map { "· \($0)" } ?? "")
                                     Spacer(minLength: 0)
                                     Text(entry.1 / 100, format: .percent.precision(.fractionLength(2)))
                                 }
                                 .padding(4)
-                                .background(owner == nil ? .clear : Color.secondary.opacity(0.12),
+                                .foregroundStyle(assigned ? Color(red: 0.07, green: 0.27, blue: 0.18) : .primary)
+                                .background(assigned ? Color(red: 0.72, green: 0.91, blue: 0.79) : .clear,
                                             in: RoundedRectangle(cornerRadius: 4))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(EnglishLetterButtonStyle())
                             .disabled(activeCode == nil || activeCode.flatMap { puzzle.starters[$0] } != nil
                                       || puzzle.starters.values.contains(entry.0))
                         }
@@ -163,6 +166,12 @@ struct SolveView: View {
             r += row
             c += column
         }
+    }
+}
+
+private struct EnglishLetterButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
 
