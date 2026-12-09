@@ -4,6 +4,7 @@ import AppKit
 
 @main
 struct CodewordsApp: App {
+    @NSApplicationDelegateAdaptor(CodewordsAppDelegate.self) private var appDelegate
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
     @StateObject private var library = Library()
@@ -19,11 +20,17 @@ struct CodewordsApp: App {
             NavigationSplitView {
                 List(selection: $selected) {
                     ForEach(library.puzzles) { puzzle in
-                        Label(puzzle.title, systemImage: puzzle.isFilled ? "checkmark.square" : "square.grid.3x3")
-                            .tag(puzzle.id)
-                            .contextMenu {
-                                Button("Remove Puzzle…", role: .destructive) { pendingRemoval = puzzle.id }
-                            }
+                        Label {
+                            Text(puzzle.title)
+                        } icon: {
+                            Image(systemName: puzzle.isFilled ? "checkmark.square" : "square.grid.3x3")
+                                .foregroundStyle(puzzle.isFilled ? Color.green : Color.cyan)
+                        }
+                        .accessibilityValue(puzzle.isFilled ? "Solved" : "In progress")
+                        .tag(puzzle.id)
+                        .contextMenu {
+                            Button("Remove Puzzle…", role: .destructive) { pendingRemoval = puzzle.id }
+                        }
                     }
                 }
                 .onDeleteCommand(perform: canManageSelectedPuzzle ? requestSelectedRemoval : nil)
@@ -194,6 +201,16 @@ struct CodewordsApp: App {
                 review = ReviewInput(title: title, data: data)
             } catch { library.error = error.localizedDescription }
         }
+    }
+}
+
+final class CodewordsAppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard let iconName = Bundle.main.object(forInfoDictionaryKey: "CFBundleIconFile") as? String else { return }
+        let filename = (iconName as NSString).deletingPathExtension
+        guard let url = Bundle.main.url(forResource: filename, withExtension: "icns"),
+              let icon = NSImage(contentsOf: url) else { return }
+        NSApp.applicationIconImage = icon
     }
 }
 
