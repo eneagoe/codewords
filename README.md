@@ -11,6 +11,8 @@ Open `Codewords.xcodeproj` in Xcode and run the **Codewords** scheme. To produce
 open .build/Build/Products/Release/Codewords.app
 ```
 
+To install the Release build, quit any running copy of Codewords and run `./install.sh`. It copies the app to `/Applications` and opens it.
+
 ## Import and solve
 
 1. Choose **Import Puzzle…** or press **⌘O**. For a multi-page PDF, choose the puzzle page.
