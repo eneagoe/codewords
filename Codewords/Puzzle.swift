@@ -9,6 +9,7 @@ struct Puzzle: Codable, Identifiable {
     var cells: [Cell]
     var starters: [Int: String]
     var guesses: [Int: String] = [:]
+    var simplyDailyDate: String?
 
     var codes: [Int: Int] {
         Dictionary(grouping: cells.compactMap { $0.blocked ? nil : $0.number }, by: { $0 }).mapValues(\.count)

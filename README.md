@@ -25,6 +25,8 @@ Import works with straight grids of 2 to 40 rows and columns. Apple Vision reads
 
 ## Find codeword puzzles online
 
+Use **File → Import Daily Codeword** to fetch today’s Simply Daily Puzzles grid (UK date) and check it in Review. Importing it again opens your saved puzzle with your guesses intact.
+
 - [Best For Puzzles — Best Daily Codeword](https://puzzles.bestforpuzzles.com/games/best-of-puzzles-codeword)
 - [Simply Daily Puzzles — Daily Codeword](https://simplydailypuzzles.com/daily-codeword/)
 - [Saga Magazine — Codeword](https://www.saga.co.uk/magazine/puzzles/codeword)

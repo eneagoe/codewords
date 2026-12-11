@@ -5,16 +5,19 @@ struct ReviewInput: Identifiable {
     let id = UUID()
     let title: String
     let data: Data
+    let simplyDailyDate: String?
     var puzzle: Puzzle?
 
-    init(title: String, data: Data) {
+    init(title: String, data: Data, simplyDailyDate: String? = nil) {
         self.title = title
         self.data = data
+        self.simplyDailyDate = simplyDailyDate
     }
 
     init(puzzle: Puzzle) {
         title = puzzle.title
         data = puzzle.source
+        simplyDailyDate = puzzle.simplyDailyDate
         self.puzzle = puzzle
     }
 }
@@ -134,8 +137,13 @@ struct ReviewView: View {
                 .disabled(scanning)
             }
             if let message {
-                Label(message, systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(.orange)
+                HStack {
+                    Label(message, systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.orange)
+                    if input.simplyDailyDate != nil {
+                        Link("Open in Browser", destination: SimplyDaily.pageURL)
+                    }
+                }
             } else if scannedRegion != nil, !cells.contains(where: { !$0.blocked }) {
                 Text("No playable cells were detected. Adjust the bounds and rerun OCR.").foregroundStyle(.orange)
             } else if missing * 2 > cells.filter({ !$0.blocked }).count {
@@ -282,6 +290,7 @@ struct ReviewView: View {
     private func prepare() {
         guard ready, let region, let starterMap else { return }
         var puzzle = input.puzzle ?? Puzzle(title: input.title, source: input.data, region: region, cells: cells, starters: starterMap)
+        puzzle.simplyDailyDate = input.simplyDailyDate
         puzzle.region = region
         puzzle.cells = cells
         puzzle.starters = starterMap

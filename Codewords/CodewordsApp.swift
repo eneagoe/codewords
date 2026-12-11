@@ -13,6 +13,7 @@ struct CodewordsApp: App {
     @State private var pdf: PDFChoice?
     @State private var opening = false
     @State private var loading = false
+    @State private var dailyImportError: String?
     @State private var pendingRemoval: UUID?
 
     var body: some Scene {
@@ -52,13 +53,17 @@ struct CodewordsApp: App {
                         Text("Import a screenshot or PDF to start solving.")
                     } actions: {
                         Button("Import Puzzle…") { opening = true }
+                        Button("Import Daily Codeword", action: importDaily)
+                            .disabled(!canImport)
                     }
                 }
             }
             .frame(minWidth: 880, minHeight: 610)
             .toolbar {
                 Button("Import Puzzle", systemImage: "square.and.arrow.down") { opening = true }
-                    .disabled(loading)
+                    .disabled(!canImport)
+                Button("Import Daily Codeword", systemImage: "calendar", action: importDaily)
+                    .disabled(!canImport)
                 if loading { ProgressView().controlSize(.small) }
             }
             .fileImporter(isPresented: $opening, allowedContentTypes: [.image, .pdf]) { result in
@@ -93,12 +98,20 @@ struct CodewordsApp: App {
             .alert("Codewords", isPresented: errorPresented(inReview: false)) {
                 Button("OK") { library.error = nil }
             } message: { Text(library.error ?? "") }
+            .alert("Couldn’t import the daily codeword", isPresented: Binding(get: { dailyImportError != nil }, set: {
+                if !$0 { dailyImportError = nil }
+            })) {
+                Button("Open in Browser") { NSWorkspace.shared.open(SimplyDaily.pageURL) }
+                Button("OK", role: .cancel) {}
+            } message: { Text(dailyImportError ?? "") }
         }
         .defaultSize(width: 1140, height: 760)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("Import Puzzle…") { opening = true }.keyboardShortcut("o")
-                    .disabled(loading || review != nil || pdf != nil)
+                    .disabled(!canImport)
+                Button("Import Daily Codeword", action: importDaily)
+                    .disabled(!canImport)
             }
             CommandGroup(replacing: .printItem) {
                 Button("Print Grid…") {
@@ -153,6 +166,31 @@ struct CodewordsApp: App {
 
     private var canManageSelectedPuzzle: Bool {
         review == nil && pdf == nil && !opening && !loading && library.puzzle(selected) != nil
+    }
+
+    private var canImport: Bool {
+        review == nil && pdf == nil && !opening && !loading && pendingRemoval == nil && dailyImportError == nil
+    }
+
+    private func importDaily() {
+        guard canImport else { return }
+        let now = Date()
+        let date = SimplyDaily.publicationDate(for: now)
+        if let saved = library.puzzles.first(where: { $0.simplyDailyDate == date }) {
+            selected = saved.id
+            return
+        }
+
+        loading = true
+        Task {
+            defer { loading = false }
+            do {
+                let data = try await SimplyDaily.puzzleImage(for: date, previousDate: SimplyDaily.publicationDate(for: now, daysAgo: 1))
+                review = ReviewInput(title: "Simply Daily Codeword – \(date)", data: data, simplyDailyDate: date)
+            } catch {
+                dailyImportError = error.localizedDescription
+            }
+        }
     }
 
     private func requestSelectedRemoval() {
