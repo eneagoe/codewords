@@ -217,17 +217,36 @@ private struct Raster {
                 for y in top...bottom where pixels[y * width + x] < 205 { dark += 1 }
                 return Double(dark) / Double(bottom - top + 1) > 0.83
             })
-            guard (3...41).contains(vertical.count), let left = vertical.first, let right = vertical.last,
+            guard let left = vertical.first, let right = vertical.last,
                   abs(left - family.left) <= tolerance, abs(right - family.right) <= tolerance
             else { continue }
-            let columns = vertical.count - 1
-            let pitch = Double(right - left) / Double(columns)
-            guard regular(vertical, pitch: pitch), pitch / rowPitch > 0.72, pitch / rowPitch < 1.4 else { continue }
+            guard let columns = columnCount(vertical, left: left, right: right, rowPitch: rowPitch) else { continue }
             candidates.append(GridRegion(x: Double(left) / Double(width), y: Double(top) / Double(height),
                                          width: Double(right - left) / Double(width),
                                          height: Double(bottom - top) / Double(height), rows: rows, columns: columns))
         }
         return candidates.sorted { $0.width * $0.height > $1.width * $1.height }
+    }
+
+    private func columnCount(_ lines: [Int], left: Int, right: Int, rowPitch: Double) -> Int? {
+        let span = Double(right - left)
+        let observed = lines.count - 1
+        let observedPitch = span / Double(observed)
+        if (2...40).contains(observed), regular(lines, pitch: observedPitch),
+           observedPitch / rowPitch > 0.72, observedPitch / rowPitch < 1.4 {
+            return observed
+        }
+
+        // Aligned blocks and glyphs can look like extra vertical rules. Keep the
+        // densest lattice supported by a line at every expected boundary.
+        return (2...40).reversed().first { columns in
+            let pitch = span / Double(columns)
+            guard pitch >= 8, pitch / rowPitch > 0.72, pitch / rowPitch < 1.4 else { return false }
+            return (1..<columns).allSatisfy { column in
+                let expected = Double(left) + Double(column) * pitch
+                return lines.contains { abs(Double($0) - expected) <= max(2, pitch * 0.10) }
+            }
+        }
     }
 
     private func lineCenters(_ levels: [Int]) -> [Int] {
