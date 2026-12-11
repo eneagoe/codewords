@@ -31,7 +31,9 @@ final class PuzzlePrintView: NSView {
         NSPrintOperation(view: view, printInfo: info).run()
     }
 
-    static func pdfData(for puzzle: Puzzle) -> Data {
+    static func pdfData(for puzzle: Puzzle, includeGuesses: Bool = true) -> Data {
+        var puzzle = puzzle
+        if !includeGuesses { puzzle.guesses.removeAll() }
         let view = PuzzlePrintView(puzzle: puzzle, size: NSPrintInfo.shared.paperSize, contentInset: 36)
         return view.dataWithPDF(inside: view.bounds)
     }

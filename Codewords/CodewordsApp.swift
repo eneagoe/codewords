@@ -123,6 +123,10 @@ struct CodewordsApp: App {
                     if let puzzle = library.puzzle(selected) { exportGrid(puzzle) }
                 }
                 .disabled(!canManageSelectedPuzzle)
+                Button("Export Unfilled Grid as PDF…") {
+                    if let puzzle = library.puzzle(selected) { exportGrid(puzzle, includeGuesses: false) }
+                }
+                .disabled(!canManageSelectedPuzzle)
                 Divider()
                 Button("Remove Puzzle…", role: .destructive) { pendingRemoval = selected }
                     .disabled(!canManageSelectedPuzzle)
@@ -197,13 +201,14 @@ struct CodewordsApp: App {
         if pendingRemoval == nil { pendingRemoval = selected }
     }
 
-    private func exportGrid(_ puzzle: Puzzle) {
+    private func exportGrid(_ puzzle: Puzzle, includeGuesses: Bool = true) {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.pdf]
-        panel.nameFieldStringValue = puzzle.title.replacingOccurrences(of: "/", with: "-") + ".pdf"
+        let filename = puzzle.title.replacingOccurrences(of: "/", with: "-")
+        panel.nameFieldStringValue = filename + (includeGuesses ? ".pdf" : " - Unfilled.pdf")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
-            try PuzzlePrintView.pdfData(for: puzzle).write(to: url, options: .atomic)
+            try PuzzlePrintView.pdfData(for: puzzle, includeGuesses: includeGuesses).write(to: url, options: .atomic)
         } catch {
             library.error = "Could not export this grid. " + error.localizedDescription
         }

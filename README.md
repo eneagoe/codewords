@@ -21,6 +21,8 @@ To install the Release build, quit any running copy of Codewords and run `./inst
 4. Use **Edit Imported Grid…** to fix a saved puzzle. Applying grid corrections starts a fresh undo history. Puzzles and guesses save locally in `~/Library/Application Support/Codewords`.
 5. Select a puzzle, then use **File → Print Grid…** or **File → Export Grid as PDF…** to output the grid with its current letters. Use **Remove Puzzle…** from the File menu or the puzzle’s sidebar menu to move it to the Trash. The confirmation warns you if the puzzle is unfinished.
 
+Use **File → Export Unfilled Grid as PDF…** for a print-ready copy with the code numbers, blocked cells, and original starter letters.
+
 Import works with straight grids of 2 to 40 rows and columns. Apple Vision reads printed cells when available, with local printed-glyph matching as a fallback. Review OCR readings against the source before solving. The frequency panel compares puzzle code counts with the [Cornell English letter frequency table](https://pi.math.cornell.edu/~mec/2003-2004/cryptography/subs/frequencies.html).
 
 ## Find codeword puzzles online
